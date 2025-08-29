@@ -20,6 +20,8 @@ class MapViewController: UIViewController {
     let instructionLabel = UILabel()
     let container = UIView()
     var lastDirection: String?
+    var recenterBtn = UIButton()
+    var hasChangedAngle: Bool = false
 
     //MARK: Store
     let store: StoreOf<MapFeature>
@@ -155,7 +157,7 @@ class MapViewController: UIViewController {
                 let allCoords = allRoutesCoordinates(from: routes)
                 let polylines = routes.map { $0.polyline }
                 
-                self.mapView.drawRoutesInstantly(
+                self.mapView.showAllRoutes(
                     routes: allCoords,
                     selectedIndex: selectedIndex,
                     polylines: polylines
@@ -169,6 +171,19 @@ class MapViewController: UIViewController {
                 guard let self = self else { return }
                 
                 if self.viewStore.state.isNavigating {
+                    mapView.userTrackingMode = .follow
+                    if !hasChangedAngle {
+                        guard let userLocation  = viewStore.state.userLocation else { return }
+                        // Set camera facing user's heading
+                        let camera = MKMapCamera(
+                            lookingAtCenter: userLocation.coordinate,
+                            fromDistance: 1800,
+                            pitch: 0,                     // Optional: adds 3D angle for better nav view
+                            heading: userLocation.course   // ← The magic: user's current direction in degrees
+                        )
+                        mapView.setCamera(camera, animated: true)
+                        hasChangedAngle = true
+                    }
                     guard let polyline = navigatingOverlay else {
                         self.mapView.clearAllOverlays()
                         return

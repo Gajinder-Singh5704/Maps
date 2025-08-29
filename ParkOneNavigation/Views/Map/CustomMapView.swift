@@ -24,8 +24,6 @@ class CustomMapView: MKMapView {
         configureMap()
     }
     
-    
-    
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
@@ -82,19 +80,7 @@ class CustomMapView: MKMapView {
         removeAnnotation(annotation)
     }
     
-    func showRoute(_ route: MKRoute, overlay: MKOverlay?) {
-        if let overlay = overlay {
-            clearRoute(overlay: overlay)
-        }
-        let polyline = route.polyline
-        addOverlay(polyline)
-        // Adjust map region to fit route
-        let rect = route.polyline.boundingMapRect
-        setVisibleMapRect(rect, edgePadding: UIEdgeInsets(top: 60, left: 40, bottom: 120, right: 40), animated: true)
-        customDelegate?.didAddPolyline(polyline)
-    }
-
-    func drawRoutesInstantly(routes: [[CLLocationCoordinate2D]], selectedIndex: Int, polylines: [MKPolyline]) {
+    func showAllRoutes(routes: [[CLLocationCoordinate2D]], selectedIndex: Int, polylines: [MKPolyline]) {
         // clear existing overlays if needed
         self.removeOverlays(self.overlays)
         
@@ -109,16 +95,6 @@ class CustomMapView: MKMapView {
         zoomToFit(routes: polylines)
     }
     
-    func showRoute(_ route: MKRoute) {
-        // Remove existing overlays
-        self.removeOverlays(self.overlays)
-        
-        // Add new route polyline
-        route.polyline.title = "selected"
-        self.addOverlay(route.polyline)
-
-    }
-    
     func showPolyline(_ route: MKPolyline) {
         // Remove existing overlays
         self.removeOverlays(self.overlays)
@@ -128,40 +104,8 @@ class CustomMapView: MKMapView {
         self.addOverlay(route)
     }
     
-    func showRoutes(overlays: [MKPolyline], userLocation: CLLocation) {
-        guard !overlays.isEmpty else { return }
-        
-        // Clear existing overlays first
-        clearOverlays(overlays: overlays)
-        
-        // Add all route polylines
-        overlays.forEach { polyline in
-            addOverlay(polyline)
-        }
-        
-        customDelegate?.didAddTrimmedPolylines(overlays)
-        
-        // Set camera facing user's heading (centered on user)
-        let camera = MKMapCamera(
-            lookingAtCenter: userLocation.coordinate,
-            fromDistance: 300,
-            pitch: 0,
-            heading: userLocation.course
-        )
-        setCamera(camera, animated: true)
-    }
-    
-    func clearOverlays(overlays: [MKPolyline]) {
-        removeOverlays(overlays)
-    }
-    
     func clearAllOverlays() {
         removeOverlays(overlays)
-    }
-    
-    func clearRoute(overlay: MKOverlay?) {
-        guard let overlay = overlay else { return }
-        removeOverlay(overlay)
     }
 }
 
@@ -270,5 +214,29 @@ extension CustomMapView {
         let mpA = MKMapPoint(coordA)
         let mpB = MKMapPoint(coordB)
         return mpA.distance(to: mpB)
+    }
+}
+
+extension MKPolyline {
+    func distance() -> CLLocationDistance {
+        var total: CLLocationDistance = 0
+        var coords = [CLLocationCoordinate2D](repeating: .init(), count: pointCount)
+        getCoordinates(&coords, range: NSRange(location: 0, length: pointCount))
+        for i in 0..<(coords.count-1) {
+            let a = CLLocation(latitude: coords[i].latitude, longitude: coords[i].longitude)
+            let b = CLLocation(latitude: coords[i+1].latitude, longitude: coords[i+1].longitude)
+            total += a.distance(from: b)
+        }
+        return total
+    }
+}
+
+func formatDistance(_ distance: CLLocationDistance) -> String {
+    if distance >= 1000 {
+        print(String(format: "In %.1f km", distance / 1000))
+        return String(format: "In %.1f km", distance / 1000)
+    } else {
+        print(String(format: "In %.1f m", distance))
+        return String(format: "In %.0f m", distance)
     }
 }

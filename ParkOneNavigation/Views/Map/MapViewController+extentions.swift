@@ -27,26 +27,17 @@ extension MapViewController: CLLocationManagerDelegate{
 //        mapView.setRegion(region, animated: true)
     }
     
-    func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
-        let direction = compassDirection(from: newHeading.trueHeading)
-                
-                guard direction != lastDirection else { return } // Only update if changed
-                lastDirection = direction
-                
-                // Rotate map to match new heading
-                let camera = mapView.camera
-                camera.heading = newHeading.trueHeading
-                mapView.setCamera(camera, animated: true)
-    }
-    
-    func compassDirection(from heading: CLLocationDirection) -> String {
-           switch heading {
-           case 45..<135:   return "E"
-           case 135..<225:  return "S"
-           case 225..<315:  return "W"
-           default:         return "N"
-           }
-       }
+//    func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+//        let direction = compassDirection(from: newHeading.trueHeading)
+//                
+//                guard direction != lastDirection else { return } // Only update if changed
+//                lastDirection = direction
+//                
+//                // Rotate map to match new heading
+//                let camera = mapView.camera
+//                camera.heading = newHeading.trueHeading
+//                mapView.setCamera(camera, animated: true)
+//    }
 }
 
 //MARK: MapView Delegates

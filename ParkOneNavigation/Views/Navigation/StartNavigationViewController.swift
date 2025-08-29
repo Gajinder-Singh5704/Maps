@@ -62,7 +62,7 @@ class StartNavigationViewController: UIViewController {
             }
             .store(in: &cancellables)
 
-        // 🔹 Update steps table when navigatingRoute changes
+        // Update steps table when navigatingRoute changes
         vstore.publisher.navigatingRoute
             .receive(on: DispatchQueue.main)
             .sink { [weak self] route in
@@ -75,7 +75,7 @@ class StartNavigationViewController: UIViewController {
             .store(in: &cancellables)
     }
     
-    private func updateRouteHeader(info: MapFeature.RouteInfo) {
+    private func updateRouteHeader(info: RouteETA) {
         let formatter = DateFormatter()
         formatter.dateFormat = "h:mm"
         let arrivalTime = formatter.string(from: info.arrivalTime)
