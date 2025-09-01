@@ -19,7 +19,6 @@ class MapViewController: UIViewController {
     let instruction = UIStackView()
     let instructionLabel = UILabel()
     let container = UIView()
-    var lastDirection: String?
     var recenterBtn = UIButton()
     var hasChangedAngle: Bool = false
 
@@ -178,8 +177,8 @@ class MapViewController: UIViewController {
                         let camera = MKMapCamera(
                             lookingAtCenter: userLocation.coordinate,
                             fromDistance: 1800,
-                            pitch: 0,                     // Optional: adds 3D angle for better nav view
-                            heading: userLocation.course   // ← The magic: user's current direction in degrees
+                            pitch: 0,
+                            heading: userLocation.course
                         )
                         mapView.setCamera(camera, animated: true)
                         hasChangedAngle = true
@@ -229,7 +228,7 @@ class MapViewController: UIViewController {
                             
                             if let stepInfo = instructions.first {
                                 let instructionView = InstructionView()
-                                instructionView.configure(with: stepInfo) // ✅ Configure using StepInfo
+                                instructionView.configure(with: stepInfo) // Configure using StepInfo
                                 self.instruction.addArrangedSubview(instructionView)
                             }
                         }
@@ -446,7 +445,6 @@ class InstructionView: UIView {
 //        instructionLabel.text = "\(step.distanceText) • \(step.instruction)"
 //        iconView.image = UIImage(systemName: iconName(for: step.step))
 //    }
-    
 }
 
 func iconName(for step: MKRoute.Step) -> String {
@@ -474,5 +472,5 @@ func iconName(for step: MKRoute.Step) -> String {
         return "mappin.circle"
     }
     
-    return "arrow.up" // fallback
+    return "arrow.up"
 }

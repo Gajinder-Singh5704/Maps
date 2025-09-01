@@ -18,26 +18,7 @@ extension MapViewController: CLLocationManagerDelegate{
         if viewStore.state.isNavigating {
             viewStore.send(.updateRoute)
         }
-//        // Center the map (simulate .follow)
-//        let region = MKCoordinateRegion(
-//            center: userLocation.coordinate,
-//            latitudinalMeters: 500,
-//            longitudinalMeters: 500
-//        )
-//        mapView.setRegion(region, animated: true)
     }
-    
-//    func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
-//        let direction = compassDirection(from: newHeading.trueHeading)
-//                
-//                guard direction != lastDirection else { return } // Only update if changed
-//                lastDirection = direction
-//                
-//                // Rotate map to match new heading
-//                let camera = mapView.camera
-//                camera.heading = newHeading.trueHeading
-//                mapView.setCamera(camera, animated: true)
-//    }
 }
 
 //MARK: MapView Delegates
@@ -46,7 +27,6 @@ extension MapViewController: MKMapViewDelegate {
         if let polyline = overlay as? MKPolyline {
             let renderer = MKPolylineRenderer(polyline: polyline)
             renderer.strokeColor = .systemBlue
-//            renderer.lineWidth = (polyline.title == "selected") ? 6 : 4
             renderer.alpha = (polyline.title == "selected") ? 1.0 : 0.3
             return renderer
         }
